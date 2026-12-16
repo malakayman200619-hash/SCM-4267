@@ -1,0 +1,24 @@
+{
+  "assignmentNumber": 4267,
+  "project": "Retail",
+  "serviceA": "Order",
+  "serviceB": "Inventory",
+  "namespace": "scm-4267",
+  "businessRule": {
+    "resource1MinimumRemainingUnits": 2
+  },
+  "resources": [
+    {
+      "resourceId": "4267-R1",
+      "initialCapacity": 4287
+    },
+    {
+      "resourceId": "4267-R2",
+      "initialCapacity": 4292
+    },
+    {
+      "resourceId": "4267-R3",
+      "initialCapacity": 4297
+    }
+  ]
+}
