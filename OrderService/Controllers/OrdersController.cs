@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using InventoryService;
+using Grpc.Core;
 
 namespace OrderService.Controllers;
 
@@ -7,6 +9,13 @@ namespace OrderService.Controllers;
 public class OrdersController : ControllerBase
 {
     private static readonly List<Order> orders = new();
+
+    private readonly Inventory.InventoryClient _inventoryClient;
+
+    public OrdersController(Inventory.InventoryClient inventoryClient)
+    {
+        _inventoryClient = inventoryClient;
+    }
 
     [HttpGet]
     public IActionResult GetOrders()
@@ -26,18 +35,46 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult CreateOrder(Order order)
+    public async Task<IActionResult> CreateOrder(Order order)
     {
         if (order.Quantity <= 0)
             return BadRequest("Quantity must be greater than zero.");
 
-        order.Id = orders.Count + 1;
-        order.Status = "Pending";
+        if (string.IsNullOrWhiteSpace(order.CustomerName) ||
+            string.IsNullOrWhiteSpace(order.ResourceId))
+            return BadRequest("Customer name and Resource ID are required.");
 
-        orders.Add(order);
+        int nextId = orders.Count + 1;
+        string transactionId = "ORDER-" + nextId;
 
-        return CreatedAtAction(nameof(GetOrder),
-            new { id = order.Id }, order);
+        try
+        {
+            var response = await _inventoryClient.ReserveAsync(
+                new ReserveRequest
+                {
+                    TransactionId = transactionId,
+                    ResourceId = order.ResourceId,
+                    Quantity = order.Quantity
+                });
+
+            if (!response.Success)
+                return BadRequest("Insufficient inventory or reservation failed.");
+
+            order.Id = nextId;
+            order.TransactionId = transactionId;
+            order.Status = "Confirmed";
+
+            orders.Add(order);
+
+            return CreatedAtAction(
+                nameof(GetOrder),
+                new { id = order.Id },
+                order);
+        }
+        catch (RpcException)
+        {
+            return StatusCode(503, "Inventory Service is unavailable.");
+        }
     }
 }
 
@@ -50,6 +87,8 @@ public class Order
     public string ResourceId { get; set; } = string.Empty;
 
     public int Quantity { get; set; }
+
+    public string TransactionId { get; set; } = string.Empty;
 
     public string Status { get; set; } = "Pending";
 }
