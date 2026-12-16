@@ -1,0 +1,30 @@
+services:
+  inventory-service:
+    build:
+      context: .
+      dockerfile: InventoryService/Dockerfile
+    container_name: inventory-service
+    environment:
+      ASPNETCORE_URLS: http://+:5255
+    networks:
+      - scm-network
+
+  order-service:
+    build:
+      context: .
+      dockerfile: OrderService/Dockerfile
+    container_name: order-service
+    depends_on:
+      - inventory-service
+    ports:
+      - "5182:5182"
+    environment:
+      ASPNETCORE_URLS: http://+:5182
+      INVENTORY_GRPC_ADDRESS: http://inventory-service:5255
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - scm-network
+
+networks:
+  scm-network:
+    driver: bridge

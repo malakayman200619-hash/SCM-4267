@@ -1,3 +1,17 @@
 **/bin/
 **/obj/
 .vs/
+
+.env
+.env.*
+!.env.example
+
+secrets/
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
