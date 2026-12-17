@@ -1,17 +1,14 @@
+# .NET build files
 **/bin/
 **/obj/
 .vs/
 
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+secrets/
+*.key
+*.pem
 
-secrets/
-*.key
-*.pem
-.env
-.env.*
-!.env.example
-secrets/
-*.key
-*.pem
+# Logs

@@ -1,24 +1,24 @@
-{
+﻿{
   "assignmentNumber": 4267,
   "project": "Retail",
-  "serviceA": "Order",
-  "serviceB": "Inventory",
-  "namespace": "scm-4267",
-  "businessRule": {
-    "resource1MinimumRemainingUnits": 2
+  "services": {
+    "serviceA": "OrderService",
+    "serviceB": "InventoryService"
   },
+  "namespace": "scm-4267",
   "resources": [
     {
-      "resourceId": "4267-R1",
+      "id": "4267-R1",
       "initialCapacity": 4287
     },
     {
-      "resourceId": "4267-R2",
+      "id": "4267-R2",
       "initialCapacity": 4292
     },
     {
-      "resourceId": "4267-R3",
+      "id": "4267-R3",
       "initialCapacity": 4297
     }
-  ]
+  ],
+  "businessRule": "Resource 1 must retain at least 2 units."
 }

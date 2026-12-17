@@ -1,0 +1,51 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261217162251
+Username: LAPTOP-5C4VBL6I\PC
+RunAs User: LAPTOP-5C4VBL6I\PC
+Configuration Name: 
+Machine: LAPTOP-5C4VBL6I (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci-cd.ps1
+Process ID: 3548
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\logs\ci-cd.log
+==================================
+ SCM-4267 CI/CD PIPELINE
+==================================
+
+[1/5] Building .NET Solution...
+
+[PASS] .NET Build
+
+[2/5] Running Automated Tests...
+
+[PASS] Automated Tests
+
+[3/5] Building Docker Images...
+
+
+[PASS] Docker Images Built
+
+[4/5] Updating Kubernetes Deployments...
+
+
+
+[5/5] Checking Deployment...
+
+
+
+==================================
+ CI/CD PIPELINE SUCCESSFUL
+==================================
+**********************
+Windows PowerShell transcript end
+End time: 20261217162617
+**********************
