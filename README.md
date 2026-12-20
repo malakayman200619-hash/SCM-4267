@@ -1,8 +1,8 @@
-\# SCM-4267 – Microservices and API Integration
+# SCM-4267 – Microservices and API Integration
 
 
 
-\## 1. Project Overview
+## 1. Project Overview
 
 
 
@@ -14,47 +14,47 @@ The system consists of two main services that communicate using different integr
 
 
 
-\## 2. System Architecture
+## 2. System Architecture
 
 
 
-\### Service A: OrderService
+### Service A: OrderService
 
 OrderService manages customer orders and provides:
 
 
 
-\- REST API for order management.
+- REST API for order management.
 
-\- SOAP 1.1 endpoint for availability queries.
+- SOAP 1.1 endpoint for availability queries.
 
-\- WebSocket endpoint for real-time order notifications.
+- WebSocket endpoint for real-time order notifications.
 
-\- JWT authentication and role-based authorization.
+- JWT authentication and role-based authorization.
 
-\- gRPC client integration with InventoryService.
+- gRPC client integration with InventoryService.
 
 
 
-\### Service B: InventoryService
+### Service B: InventoryService
 
 InventoryService manages resource availability and provides:
 
 
 
-\- gRPC service.
+- gRPC service.
 
-\- Resource availability queries.
+- Resource availability queries.
 
-\- Reservation operations.
+- Reservation operations.
 
-\- Capacity adjustment.
+- Capacity adjustment.
 
-\- Reservation release.
+- Reservation release.
 
 
 
-\## 3. Resources and Business Rules
+## 3. Resources and Business Rules
 
 
 
@@ -86,41 +86,41 @@ The system rejects invalid quantities, insufficient capacity, and duplicate tran
 
 
 
-\## 4. Technologies Used
+## 4. Technologies Used
 
 
 
-\- C#
+- C#
 
-\- .NET 10
+- .NET 10
 
-\- ASP.NET Core Web API
+- ASP.NET Core Web API
 
-\- REST
+- REST
 
-\- gRPC
+- gRPC
 
-\- Protocol Buffers
+- Protocol Buffers
 
-\- SOAP 1.1
+- SOAP 1.1
 
-\- WebSockets
+- WebSockets
 
-\- JWT Authentication
+- JWT Authentication
 
-\- Docker
+- Docker
 
-\- Docker Compose
+- Docker Compose
 
-\- Kubernetes
+- Kubernetes
 
-\- PowerShell
+- PowerShell
 
-\- Git and GitHub
+- Git and GitHub
 
 
 
-\## 5. Main Endpoints
+## 5. Main Endpoints
 
 
 
@@ -164,7 +164,7 @@ The OpenAPI document is available in Development mode at:
 
 
 
-\## 6. Authentication
+## 6. Authentication
 
 
 
@@ -190,11 +190,11 @@ These credentials are for demonstration and testing only.
 
 
 
-The JWT signing secret is supplied through the `JWT\_SECRET` environment variable. It must not be committed to Git.
+The JWT signing secret is supplied through the `JWT_SECRET` environment variable. It must not be committed to Git.
 
 
 
-\## 7. Docker
+## 7. Docker
 
 
 
@@ -218,7 +218,7 @@ Docker Compose configuration is provided in `docker-compose.yml`.
 
 
 
-\## 8. Kubernetes Deployment
+## 8. Kubernetes Deployment
 
 
 
@@ -234,9 +234,9 @@ Deployment manifests are located in the `k8s` directory:
 
 
 
-\- `k8s/inventory.yaml`
+- `k8s/inventory.yaml`
 
-\- `k8s/order.yaml`
+- `k8s/order.yaml`
 
 
 
@@ -288,7 +288,7 @@ The OrderService can be accessed locally using port forwarding:
 
 
 
-\## 9. Automated Testing
+## 9. Automated Testing
 
 
 
@@ -312,21 +312,28 @@ The smoke tests cover:
 
 
 
-\- Admin login.
+- Admin login.
 
-\- REST GET operations.
+- REST GET operations.
 
-\- REST order creation.
+- REST order creation.
 
-\- REST order retrieval.
+- REST order retrieval.
 
-\- REST order update.
+- REST order update.
 
-\- Business rule validation.
+- Business rule validation.
 
-\- Non-admin authorization rejection.
+- Non-admin authorization rejection.
 
-\- Invalid JWT rejection.
+- Invalid JWT rejection.
 
-\- SOAP W
+- SOAP WSDL validation.
+- SOAP valid availability response.
+- SOAP invalid resource fault.
+- Missing JWT rejection.
+- Insufficient inventory capacity rejection.
+- Rejected order leaves state unchanged.
+- REST DELETE operation.
 
+All 15 automated smoke tests passed successfully.
