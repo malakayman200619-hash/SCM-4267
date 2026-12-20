@@ -140,7 +140,43 @@ try {
 catch {
     Test-Result "Business Rule Rejects Invalid Quantity" $false
 }
+# 6.5 Insufficient Capacity and State Unchanged
+try {
+    $beforeOrders = @(Invoke-RestMethod `
+        -Uri "$BaseUrl/api/orders" `
+        -Headers $adminHeaders).Count
 
+    $rejected = $false
+
+    try {
+        $insufficientOrder = @{
+            customerName = "Insufficient Capacity Test"
+            resourceId = "4267-R2"
+            quantity = 4293
+        } | ConvertTo-Json
+
+        Invoke-RestMethod `
+            -Uri "$BaseUrl/api/orders" `
+            -Method Post `
+            -Headers $adminHeaders `
+            -ContentType "application/json" `
+            -Body $insufficientOrder | Out-Null
+    }
+    catch {
+        $status = [int]$_.Exception.Response.StatusCode
+        $rejected = ($status -eq 400)
+    }
+
+    $afterOrders = @(Invoke-RestMethod `
+        -Uri "$BaseUrl/api/orders" `
+        -Headers $adminHeaders).Count
+
+    Test-Result "Insufficient Capacity Rejected" $rejected
+    Test-Result "Rejected Order Leaves State Unchanged" ($beforeOrders -eq $afterOrders)
+}
+catch {
+    Test-Result "Insufficient Capacity Test" $false
+}
 # 7. User Login and Role Authorization
 try {
     $userBody = @{
@@ -201,7 +237,105 @@ try {
 catch {
     Test-Result "Invalid JWT Rejected (401)" $false
 }
+# 8.5 Missing JWT
+try {
+    $rejected = $false
 
+    try {
+        Invoke-RestMethod `
+            -Uri "$BaseUrl/api/orders" | Out-Null
+    }
+    catch {
+        $status = [int]$_.Exception.Response.StatusCode
+        $rejected = ($status -eq 401)
+    }
+
+    Test-Result "Missing JWT Rejected (401)" $rejected
+}
+catch {
+    Test-Result "Missing JWT Rejected (401)" $false
+}
+# 8.6 SOAP Valid Response
+try {
+    $soapClient = [System.Net.Http.HttpClient]::new()
+
+    $soapXml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetAvailability xmlns="http://tempuri.org/">
+      <resourceId>4267-R1</resourceId>
+    </GetAvailability>
+  </soap:Body>
+</soap:Envelope>
+"@
+
+    $soapContent = [System.Net.Http.StringContent]::new(
+        $soapXml,
+        [System.Text.Encoding]::UTF8,
+        "text/xml"
+    )
+
+    $soapContent.Headers.Add(
+        "SOAPAction",
+        '"http://tempuri.org/IOrderSoapService/GetAvailability"'
+    )
+
+    $soapResponse = $soapClient.PostAsync(
+        "$BaseUrl/OrderService.asmx",
+        $soapContent
+    ).GetAwaiter().GetResult()
+
+    $soapBody = $soapResponse.Content.ReadAsStringAsync().
+        GetAwaiter().GetResult()
+
+    $soapSuccess = (
+        $soapResponse.IsSuccessStatusCode -and
+        $soapBody.Contains("4267-R1") -and
+        $soapBody.Contains("AvailableCapacity")
+    )
+
+    Test-Result "SOAP Valid Availability Response" $soapSuccess
+
+    # 8.7 SOAP Fault
+    $badSoapXml = $soapXml.Replace(
+        "4267-R1",
+        "INVALID-ID"
+    )
+
+    $badSoapContent = [System.Net.Http.StringContent]::new(
+        $badSoapXml,
+        [System.Text.Encoding]::UTF8,
+        "text/xml"
+    )
+
+    $badSoapContent.Headers.Add(
+        "SOAPAction",
+        '"http://tempuri.org/IOrderSoapService/GetAvailability"'
+    )
+
+    $faultResponse = $soapClient.PostAsync(
+        "$BaseUrl/OrderService.asmx",
+        $badSoapContent
+    ).GetAwaiter().GetResult()
+
+    $faultBody = $faultResponse.Content.ReadAsStringAsync().
+        GetAwaiter().GetResult()
+
+    $faultDetected = (
+        [int]$faultResponse.StatusCode -eq 500 -and
+        $faultBody.Contains("Fault") -and
+        $faultBody.Contains("INVALID-ID")
+    )
+
+    Test-Result "SOAP Invalid Resource Fault" $faultDetected
+
+    $soapClient.Dispose()
+}
+catch {
+    Test-Result "SOAP Valid Availability Response" $false
+    Test-Result "SOAP Invalid Resource Fault" $false
+}
 # 9. SOAP WSDL
 try {
     $wsdl = Invoke-WebRequest `
