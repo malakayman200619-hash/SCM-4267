@@ -1,0 +1,24 @@
+﻿SCM-4267 - WebSocket Integration Test Report
+Date: 21 December 2026
+
+Test Results:
+
+1. JWT Authentication: PASS
+2. WebSocket Connection: PASS
+3. Subscription to Resource 4267-R1: PASS
+4. Subscription Acknowledgment: PASS
+5. OrderCreated Notification: PASS
+   Transaction: ORDER-3
+   Remaining Capacity: 4285
+
+6. OrderUpdated Notification: PASS
+   Transaction: ORDER-3
+   Remaining Capacity: 4284
+
+7. OrderCancelled Notification: PASS
+   Transaction: ORDER-3
+   Remaining Capacity: 4287
+
+Conclusion:
+All WebSocket integration tests completed successfully.
+Real-time notifications were verified for Create, Update, and Cancel operations.
